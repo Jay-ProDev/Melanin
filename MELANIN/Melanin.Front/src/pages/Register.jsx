@@ -1,9 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams, Link } from "react-router";
 import { authRegister } from "../services/memberService";
 
 export default function Register() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // Page demandée avant l'inscription (ex. /checkout), null sinon
+  const redirect = searchParams.get("redirect");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [password, setPassword] = useState("");
@@ -168,6 +172,17 @@ export default function Register() {
           {isSubmitting ? "INSCRIPTION EN COURS..." : "S'INSCRIRE"}
         </button>
       </form>
+            {/* Lien vers la connexion (garde la page demandée) */}
+      <p className="mt-8 text-[13px] text-brown-light dark:text-[#777]">
+        Déjà un compte ?{" "}
+        <Link
+          to={redirect ? `/login?redirect=${redirect}` : "/login"}
+          className="font-medium underline underline-offset-4
+                    text-gold dark:text-rose-gold"
+        >
+          Se connecter
+        </Link>
+      </p>
     </div>
   );
 }

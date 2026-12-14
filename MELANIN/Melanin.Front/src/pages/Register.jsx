@@ -1,11 +1,18 @@
 import { useState } from "react";
+import { useSetAtom } from "jotai";
 import { useNavigate, useSearchParams, Link } from "react-router";
-import { authRegister } from "../services/memberService";
+import { tokenAtom, getMemberIdFromToken } from "../store";
+import { authRegister, authLogin } from "../services/memberService";
+import {
+  addToCart,
+  clearLocalCart,
+  getLocalCart,
+} from "../services/cartItemService";
 
 export default function Register() {
   const navigate = useNavigate();
+  const setToken = useSetAtom(tokenAtom);
   const [searchParams] = useSearchParams();
-
   // Page demandée avant l'inscription (ex. /checkout), null sinon
   const redirect = searchParams.get("redirect");
   const [error, setError] = useState("");
@@ -20,7 +27,7 @@ export default function Register() {
     { label: "Un caractère spécial", valid: /[^A-Za-z0-9]/.test(password) },
   ];
 
-  const registerAction = async (e) => {
+    const registerAction = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
     setError("");
@@ -29,20 +36,40 @@ export default function Register() {
     const formData = new FormData(e.target);
 
     const result = await authRegister(
-        formData.get("firstName"),
-        formData.get("lastName"),
-        formData.get("email"),
-        formData.get("password"),
+      formData.get("firstName"),
+      formData.get("lastName"),
+      formData.get("email"),
+      formData.get("password"),
     );
 
-    setIsSubmitting(false);
-
     if (result.success) {
+      // Compte créé : connexion automatique avec les mêmes identifiants
+      const login = await authLogin(
+        formData.get("email"),
+        formData.get("password"),
+      );
+
+      if (login.success) {
+        // Même chose que dans Login : token + panier local envoyé au compte
+        const localCart = getLocalCart();
+        setToken(login.data.token);
+        if (localCart.length > 0) {
+          const memberId = getMemberIdFromToken(login.data.token);
+          for (const item of localCart) {
+            await addToCart(memberId, item.productId, item.quantity);
+          }
+          clearLocalCart();
+        }
+        navigate(redirect || "/");
+      } else {
+        // Rare : compte créé mais connexion ratée → page de connexion
         navigate(redirect ? `/login?redirect=${redirect}` : "/login");
+      }
     } else {
-        setError(result.error);
+      setError(result.error);
+      setIsSubmitting(false);
     }
-};
+  };
 
   return (
     <div className="flex flex-col items-center justify-center py-28 px-8">

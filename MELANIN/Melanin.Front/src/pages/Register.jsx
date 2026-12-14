@@ -38,7 +38,7 @@ export default function Register() {
     setIsSubmitting(false);
 
     if (result.success) {
-        navigate("/login");
+        navigate(redirect ? `/login?redirect=${redirect}` : "/login");
     } else {
         setError(result.error);
     }

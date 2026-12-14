@@ -278,6 +278,20 @@ export default function Checkout() {
                   key={item.id}
                   className="flex justify-between items-start gap-4 pb-4 border-b border-beige-dark dark:border-[#2A2A2A]"
                 >
+                  {/* Miniature (même logique que dans le panier) */}
+                  <div className="w-14 h-14 shrink-0 bg-beige dark:bg-zinc-800 rounded flex items-center justify-center overflow-hidden">
+                    {item.productImageUrl ? (
+                      <img
+                        src={`${import.meta.env.VITE_API_URL.replace("/api", "")}${item.productImageUrl}`}
+                        alt={item.productName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-[10px] text-brown/40 dark:text-rose-gold/40">
+                        Photo
+                      </span>
+                    )}
+                  </div>
                   <div className="flex-1">
                     <p className="text-[14px] text-brown-dark dark:text-white">
                       {item.productName}

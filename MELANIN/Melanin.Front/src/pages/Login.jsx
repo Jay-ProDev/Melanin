@@ -1,7 +1,7 @@
 import { useAtom } from "jotai";
 import { tokenAtom, getMemberIdFromToken } from "../store";
 import { authLogin } from "../services/memberService";
-import { Navigate, useSearchParams, useNavigate } from "react-router";
+import { Navigate, useSearchParams, useNavigate, Link } from "react-router";
 import { useState } from "react";
 import  SubmitButton  from "../components/SubmitButton";
 import {
@@ -15,6 +15,9 @@ export default function Login() {
   const [error, setError] = useState("");
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
+    // Page demandée avant la connexion (ex. /checkout), null sinon
+  const redirect = searchParams.get("redirect");
 
   const loginAction = async (formData) => {
     setError("");
@@ -113,6 +116,17 @@ export default function Login() {
           SE CONNECTER
         </SubmitButton>
       </form>
+            {/* Lien vers l'inscription (garde la page demandée) */}
+      <p className="mt-8 text-[13px] text-brown-light dark:text-[#777]">
+        Pas encore de compte ?{" "}
+        <Link
+          to={redirect ? `/register?redirect=${redirect}` : "/register"}
+          className="font-medium underline underline-offset-4
+                    text-gold dark:text-rose-gold"
+        >
+          Créer un compte
+        </Link>
+      </p>
     </div>
   );
 }
